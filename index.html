@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f1eee8" />
+    <title>Contour — words around a headline</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="Contour home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>CONTOUR</span>
+        </a>
+        <div class="topbar-note"><span class="pulse-dot" aria-hidden="true"></span> Live typographic field</div>
+        <span class="version">v1.0 / 2024</span>
+      </header>
+
+      <main id="top">
+        <section class="intro" aria-labelledby="page-title">
+          <div class="intro-copy">
+            <p class="kicker">A small experiment in type &amp; space <span>↘</span></p>
+            <h1 id="page-title">Let the words<br /><em>find the edge.</em></h1>
+          </div>
+          <div class="intro-meta">
+            <p>Shape-aware words orbit the outside of your headline. Edit either field and the composition finds a new balance.</p>
+            <div class="meta-rule"></div>
+            <span>Scroll to compose ↓</span>
+          </div>
+        </section>
+
+        <section class="workspace" aria-label="Headline contour editor">
+          <aside class="controls-panel">
+            <div class="panel-heading">
+              <span class="section-index">01</span>
+              <h2>Set the field</h2>
+            </div>
+
+            <label class="field-label" for="headline-input">Headline <span>Large type</span></label>
+            <textarea id="headline-input" rows="2" spellcheck="false" aria-describedby="headline-hint">CALENDAR</textarea>
+            <p class="field-hint" id="headline-hint">Keep it short for a clear silhouette.</p>
+
+            <label class="field-label" for="words-input">Orbit words <span>Separate with commas</span></label>
+            <textarea id="words-input" rows="5" spellcheck="false">appointments, weeks, time, rhythm, schedule, dates, reminders, today, tomorrow, notes, focus, plans</textarea>
+
+            <div class="range-row">
+              <label class="field-label" for="headline-size">Headline size <output id="size-output" for="headline-size">148 px</output></label>
+              <input id="headline-size" type="range" min="74" max="190" value="148" step="1" />
+            </div>
+
+            <div class="range-row">
+              <label class="field-label" for="word-size">Orbit size <output id="word-output" for="word-size">14 px</output></label>
+              <input id="word-size" type="range" min="10" max="20" value="14" step="1" />
+            </div>
+
+            <div class="control-footer">
+              <button class="reset-button" id="reset-button" type="button">Reset field <span>↗</span></button>
+              <span class="keyboard-note">Tip: resize the window</span>
+            </div>
+          </aside>
+
+          <div class="stage-column">
+            <div class="stage-topline">
+              <span>Live preview</span>
+              <span id="layout-status" class="layout-status" role="status"><i></i> Calculating field</span>
+            </div>
+            <div class="stage" id="stage" aria-label="Live headline composition">
+              <div class="stage-grid" aria-hidden="true"></div>
+              <div class="orbit-layer" id="orbit-layer" aria-label="Orbiting words"></div>
+              <div class="headline-lockup">
+                <span class="headline" id="headline-display">CALENDAR</span>
+                <span class="headline-caption">the shape of a day</span>
+              </div>
+              <div class="stage-corner stage-corner-tl" aria-hidden="true">X / Y</div>
+              <div class="stage-corner stage-corner-br" aria-hidden="true">01—12</div>
+            </div>
+            <div class="stage-footer">
+              <span><strong id="word-count">12</strong> words placed</span>
+              <span class="footer-divider"></span>
+              <span id="overlap-status">No overlaps detected</span>
+              <span class="stage-footer-right">drag-free / responsive by design</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="principles" aria-label="How the composition works">
+          <div class="principles-title"><span>02</span><h2>Built around the edge</h2></div>
+          <div class="principle-grid">
+            <article>
+              <span class="principle-number">01</span>
+              <h3>Measure</h3>
+              <p>The headline is measured at its real size, not guessed from a fixed grid.</p>
+            </article>
+            <article>
+              <span class="principle-number">02</span>
+              <h3>Reserve</h3>
+              <p>Every orbit word gets its own breathing room before it enters the field.</p>
+            </article>
+            <article>
+              <span class="principle-number">03</span>
+              <h3>Rebalance</h3>
+              <p>Change the words, size, or window and the contour recalculates in place.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer"><span>CONTOUR / TYPE SYSTEMS</span><span>Made for curious layouts</span><span>↗</span></footer>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
