@@ -124,6 +124,7 @@
         <div class="field">
           <label for="wordsInput">Orbit words <span class="label-value">comma / line separated</span></label>
           <textarea id="wordsInput" aria-label="Orbit words">plan, focus, today, make time, priority, remember, block, move, clarity, schedule, pause, start, repeat, note</textarea>
+          <div class="range-note">Each item supports up to 13 characters</div>
         </div>
 
         <div class="field">
@@ -133,8 +134,8 @@
 
         <div class="field">
           <label for="densityInput">Orbit density <span class="label-value" id="densityLabel">14 words</span></label>
-          <div class="range-row"><input id="densityInput" type="range" min="6" max="100" value="14" aria-valuemax="100" /><span class="range-number" id="densityNumber">14</span></div>
-          <div class="range-note">Up to 100 words or phrases</div>
+          <div class="range-row"><input id="densityInput" type="range" min="1" max="14" value="14" aria-valuemax="14" /><span class="range-number" id="densityNumber">14</span></div>
+          <div class="range-note">Orbit count follows your list</div>
         </div>
 
         <div class="field">
@@ -189,16 +190,39 @@
       let lastLayoutKey = "";
 
       function inputTokens() {
-        return wordsInput.value.split(/[,\n]+/).map((word) => word.trim()).filter(Boolean);
+        return wordsInput.value.split(/[,\n]+/).map((word) => word.trim().slice(0, 13)).filter(Boolean);
       }
 
       function tokens() {
-        return inputTokens().slice(0, Math.min(100, Number(densityInput.value)));
+        const all = inputTokens();
+        const requested = Math.max(1, Number(densityInput.value) || all.length);
+        return all.slice(0, requested);
+      }
+
+      function syncDensityControl() {
+        const count = inputTokens().length;
+        const previousMax = Number(densityInput.max) || 14;
+        const previousValue = Number(densityInput.value) || 1;
+        const nextMax = Math.max(1, count);
+        densityInput.max = String(nextMax);
+        densityInput.setAttribute("aria-valuemax", String(nextMax));
+        if (previousValue >= previousMax || previousValue > nextMax) densityInput.value = String(nextMax);
+        densityLabel.textContent = `${Math.min(Number(densityInput.value), count)} of ${count} words`;
+        densityNumber.textContent = densityInput.value;
       }
 
       function orbitFontSize(count) {
-        const densityScale = count > 72 ? .66 : count > 40 ? .78 : count > 24 ? .9 : 1;
-        return Math.max(8, Math.min(15, stage.clientWidth * .015 * densityScale));
+        const densityScale = count > 180 ? .42 : count > 100 ? .54 : count > 72 ? .66 : count > 40 ? .78 : count > 24 ? .9 : 1;
+        return Math.max(7, Math.min(15, stage.clientWidth * .015 * densityScale));
+      }
+
+      function syncStageSize() {
+        const count = tokens().length;
+        const ringCount = count > 40 ? Math.max(6, Math.ceil(count / 10)) : 4;
+        const targetHeight = count > 40 ? 420 + ringCount * 28 : 430;
+        const targetWidth = count > 40 ? 900 + count * 4 : 900;
+        stage.style.width = `min(100%, ${targetWidth}px)`;
+        stage.style.height = `${Math.max(430, targetHeight)}px`;
       }
 
       function wordMetrics(word) {
@@ -255,9 +279,9 @@
         const padding = Math.max(26, Math.min(48, width * .042));
         const candidates = [];
         const count = tokens().length;
-        const ringCount = Math.min(9, Math.max(4, Math.ceil(count / 14)));
+        const ringCount = count > 40 ? Math.max(6, Math.ceil(count / 10)) : 4;
         const samplesPerRing = Math.max(96, Math.ceil(count * 4.5));
-        const ringStep = count > 40 ? 15 : 18;
+        const ringStep = count >= 100 ? 12 : count > 40 ? 15 : 18;
         for (let ring = 0; ring < ringCount; ring++) {
           const ringPadding = padding + ring * ringStep;
           const radiusX = maskInfo.boxWidth / 2 + ringPadding;
@@ -294,7 +318,7 @@
         const dense = inputTokens().length > 40;
         const minGap = Math.max(dense ? 4 : 7, maskInfo.width * (dense ? .004 : .009));
         const wordGap = dense ? 3 : 6;
-        stage.style.setProperty("--orbit-size", `${orbitFontSize(tokens().length)}px`);
+        const words = tokens();
         const stageRect = stage.getBoundingClientRect();
         const headlineRect = headline.getBoundingClientRect();
         const mainBox = {
@@ -303,7 +327,6 @@
           top: headlineRect.top - stageRect.top - 8,
           bottom: headlineRect.bottom - stageRect.top + 8
         };
-        const words = tokens();
         haloWords.innerHTML = "";
         words.forEach((word, wordIndex) => {
           const metric = wordMetrics(word);
@@ -345,26 +368,30 @@
       function render() {
         cancelAnimationFrame(layoutFrame);
         layoutFrame = requestAnimationFrame(() => {
+          syncDensityControl();
+          syncStageSize();
           const maskInfo = headlineMask();
-          const key = `${maskInfo.text}|${stage.clientWidth}|${stage.clientHeight}|${sizeInput.value}|${densityInput.value}|${currentColor}`;
+          const key = `${maskInfo.text}|${wordsInput.value}|${stage.clientWidth}|${stage.clientHeight}|${sizeInput.value}|${densityInput.value}|${currentColor}`;
           if (key === lastLayoutKey) return;
           lastLayoutKey = key;
           stage.style.setProperty("--stage-ink", currentColor);
           sizeLabel.textContent = `${sizeInput.value}%`;
           sizeNumber.textContent = sizeInput.value;
           sizeReadout.textContent = sizeInput.value;
-          densityLabel.textContent = `${densityInput.value} words`;
+          densityLabel.textContent = `${Math.min(Number(densityInput.value), inputTokens().length)} of ${inputTokens().length} words`;
           densityNumber.textContent = densityInput.value;
           placeWords(maskInfo);
         });
       }
 
-      [headlineInput, wordsInput, sizeInput, densityInput].forEach((control) => control.addEventListener("input", render));
+      [headlineInput, sizeInput, densityInput].forEach((control) => control.addEventListener("input", render));
+      wordsInput.addEventListener("input", () => { syncDensityControl(); render(); });
       document.querySelectorAll(".swatch").forEach((button) => button.addEventListener("click", () => {
         document.querySelectorAll(".swatch").forEach((item) => item.classList.remove("active"));
         button.classList.add("active"); currentColor = button.dataset.color; render();
       }));
       new ResizeObserver(render).observe(stage);
+      syncDensityControl();
       render();
     })();
   </script>
